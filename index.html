@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc nghiệm Ôn tập - Cô Thuỳ Vinh</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+        .header-title {
+            text-align: center;
+            font-weight: bold;
+            color: #000080; /* Xanh đậm */
+            font-size: 24px;
+            padding: 10px;
+            background-color: #e6e6fa;
+            border-radius: 10px;
+            overflow: hidden; /* Cần cho marquee */
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #4b0082;
+        }
+        .question {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .question p {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .options div {
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        label {
+            display: block;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        input[type="radio"] {
+            display: none;
+        }
+        input[type="radio"]:checked + label {
+            background-color: #d1e7fd;
+            border-color: #0d6efd;
+        }
+        .hint-container {
+            margin-top: 10px;
+        }
+        .hint-btn {
+            padding: 5px 10px;
+            background-color: #ffc107;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #333;
+        }
+        .hint-content {
+            display: none;
+            margin-top: 8px;
+            padding: 10px;
+            background-color: #fffbe6;
+            border: 1px dashed #ffc107;
+            border-radius: 5px;
+            font-style: italic;
+        }
+        .btn-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #fff;
+            margin: 5px;
+        }
+        #submit-btn { background-color: #0d6efd; }
+        #review-btn, #retry-btn { background-color: #198754; display: none; }
+        
+        #results {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .correct-answer {
+            background-color: #d1e7dd !important; /* Xanh lá */
+            border-color: #198754 !important;
+            color: #0f5132;
+        }
+        .incorrect-answer {
+            background-color: #f8d7da !important; /* Đỏ */
+            border-color: #dc3545 !important;
+            color: #842029;
+        }
+        #review-summary {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 5px;
+            display: none;
+        }
+        #review-summary h3 {
+            margin-top: 0;
+            color: #664d03;
+        }
+        #review-summary ul {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-title">
+        <marquee behavior="scroll" direction="left">
+            <b>Design by cô Thuỳ Vinh</b>
+        </marquee>
+    </div>
+
+    <div class="quiz-container">
+        <h1>Bài ôn tập kiến thức Tuần 4</h1>
+        <div id="quiz"></div>
+        <div class="btn-container">
+            <button id="submit-btn" onclick="submitQuiz()">Nộp bài</button>
+            <button id="review-btn" onclick="reviewQuiz()">Xem lại bài</button>
+            <button id="retry-btn" onclick="retryQuiz()">Làm lại bài</button>
+        </div>
+        <div id="results"></div>
+        <div id="review-summary">
+            <h3>Lưu ý cho các con:</h3>
+            <div id="summary-content"></div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Các số thích hợp điền tiếp vào dãy số sau: 21; 28; 35; …; …; … là:",
+                options: ["37; 39; 41", "42; 49; 56", "40; 45; 50"],
+                answer: "42; 49; 56",
+                hint: "Con hãy tìm quy luật của dãy số nhé. Số sau hơn số trước bao nhiêu đơn vị?",
+                topic: "dãy số"
+            },
+            {
+                question: "Kết quả của phép tính: 7 × 7 + 10 là:",
+                options: ["140", "49", "59"],
+                answer: "59",
+                hint: "Con hãy thực hiện phép tính nhân trước, cộng sau.",
+                topic: "phép tính"
+            },
+            {
+                question: "Lan có 8 bông hoa, Bình có số bông hoa gấp 5 lần số bông hoa của Lan. Hỏi Bình có bao nhiêu bông hoa?",
+                options: ["40 bông hoa", "13 bông hoa", "30 bông hoa"],
+                answer: "40 bông hoa",
+                hint: "'Gấp 5 lần' nghĩa là chúng ta sẽ làm phép tính gì nhỉ?",
+                topic: "toán đố"
+            },
+            {
+                question: "Số 81 là tích của hai số nào giống nhau?",
+                options: ["7 và 7", "8 và 8", "9 và 9"],
+                answer: "9 và 9",
+                hint: "Con hãy nhẩm lại bảng cửu chương nhé.",
+                topic: "phép tính"
+            },
+            {
+                question: "Mỗi ngày ô tô tiêu thụ 7 lít xăng. Vậy trong 1 tuần, ô tô đó tiêu thụ hết bao nhiêu lít xăng?",
+                options: ["43 lít xăng", "49 lít xăng", "56 lít xăng"],
+                answer: "49 lít xăng",
+                hint: "Một tuần có mấy ngày? Con hãy lấy số lít xăng mỗi ngày nhân với số ngày trong tuần.",
+                topic: "toán đố"
+            },
+            {
+                question: "Cho dãy số: 90, 81, 72, 63, …, …, …, 27, 18, 9. Các số thích hợp điền vào chỗ chấm là:",
+                options: ["62, 61, 60", "54, 48, 42", "54, 45, 36"],
+                answer: "54, 45, 36",
+                hint: "Đây là một dãy số đếm ngược. Con hãy tìm xem mỗi số cách nhau bao nhiêu đơn vị.",
+                topic: "dãy số"
+            },
+            {
+                question: "Mẹ cắm hoa vào 3 lọ, mỗi lọ có 8 bông thì còn thừa 2 bông. Hỏi lúc đầu mẹ có bao nhiêu bông hoa?",
+                options: ["13 bông hoa", "24 bông hoa", "26 bông hoa"],
+                answer: "26 bông hoa",
+                hint: "Đầu tiên, con hãy tính tổng số hoa đã được cắm vào 3 lọ, sau đó cộng thêm số hoa còn thừa.",
+                topic: "toán đố"
+            },
+            {
+                question: "Gấp 6m lên 3 lần ta được:",
+                options: ["9 m", "2 m", "18 m"],
+                answer: "18 m",
+                hint: "Phép tính 'gấp lên' tương ứng với phép nhân.",
+                topic: "phép tính"
+            },
+            {
+                question: "Trong các phép tính dưới đây, phép tính có kết quả lớn nhất là:",
+                options: ["100 - 32", "8 x 9", "48 + 26", "9 x 10"],
+                answer: "9 x 10",
+                hint: "Con hãy tính kết quả của tất cả các phép tính rồi so sánh nhé.",
+                topic: "phép tính"
+            },
+            {
+                question: "Biết 1 giờ = 60 phút. Hỏi 6 giờ bằng bao nhiêu phút?",
+                options: ["360 phút", "370 phút", "380 phút"],
+                answer: "360 phút",
+                hint: "Con chỉ cần lấy số phút của 1 giờ nhân với 6.",
+                topic: "đơn vị đo"
+            },
+            {
+                question: "Kết quả của phép tính 63 lít - 19 lít là?",
+                options: ["37 lít", "47 lít", "44 lít"],
+                answer: "44 lít",
+                hint: "Đây là một phép trừ đơn giản, con hãy đặt tính cẩn thận nhé.",
+                topic: "phép tính"
+            },
+            {
+                question: "Nếu ngày 5 tháng 10 là thứ Tư thì ngày 11 tháng 10 là thứ mấy?",
+                options: ["Thứ Ba", "Thứ Hai", "Thứ Năm"],
+                answer: "Thứ Ba",
+                hint: "Từ ngày 5 đến ngày 11 cách nhau mấy ngày? Con hãy đếm tiếp các thứ trong tuần nhé.",
+                topic: "lịch"
+            },
+            {
+                question: "Một số có hai chữ số, biết rằng thương của số đó và 4 là 9. Hỏi số đó là số nào?",
+                options: ["28", "24", "36"],
+                answer: "36",
+                hint: "Muốn tìm số bị chia, ta lấy thương nhân với số chia. (Số đó : 4 = 9)",
+                topic: "toán đố"
+            },
+            {
+                question: "Kết quả của phép tính 12cm : 4 + 21cm là?",
+                options: ["21cm", "24dm", "24cm"],
+                answer: "24cm",
+                hint: "Con hãy thực hiện phép chia trước rồi mới đến phép cộng nhé.",
+                topic: "phép tính"
+            },
+            {
+                question: "Số gồm 2 trăm, 6 chục và 0 đơn vị là?",
+                options: ["260", "206", "602"],
+                answer: "260",
+                hint: "Con hãy viết các chữ số tương ứng với hàng trăm, hàng chục và hàng đơn vị.",
+                topic: "cấu tạo số"
+            },
+            {
+                question: "Kết quả của phép tính 985 – 547 là?",
+                options: ["440", "447", "438"],
+                answer: "438",
+                hint: "Đây là phép trừ số có ba chữ số, con hãy đặt tính thẳng hàng và tính cẩn thận.",
+                topic: "phép tính"
+            },
+            {
+                question: "Chọn phát biểu SAI:",
+                options: ["Số nào nhân với 1 cũng bằng chính số đó.", "Số 0 nhân với số nào cũng bằng chính số đó", "Số 0 chia cho số nào khác 0 cũng bằng 0"],
+                answer: "Số 0 nhân với số nào cũng bằng chính số đó",
+                hint: "Con hãy nhớ lại các tính chất đặc biệt của số 0 và số 1 trong phép nhân và phép chia.",
+                topic: "phép tính"
+            },
+            {
+                question: "Số lớn nhất có ba chữ số sao cho tổng các chữ số bằng 11 là?",
+                options: ["290", "830", "920"],
+                answer: "920",
+                hint: "Để số là lớn nhất, chữ số hàng trăm phải lớn nhất có thể.",
+                topic: "cấu tạo số"
+            },
+            {
+                question: "Một hình tam giác có chu vi 18 cm. Nếu tăng 1 cạnh thêm 3cm, giảm một cạnh đi 4cm thì chu vi mới sẽ thay đổi thế nào?",
+                options: ["Tăng 1 cm", "Giảm 1 cm", "Tăng 3 cm"],
+                answer: "Giảm 1 cm",
+                hint: "Chu vi mới sẽ bằng chu vi cũ cộng thêm phần tăng và trừ đi phần giảm. (+3cm và -4cm)",
+                topic: "hình học"
+            },
+            {
+                question: "Độ dài đường gấp khúc gồm các đoạn thẳng dài 14cm, 16cm, 20cm và 13cm là:",
+                options: ["62cm", "66cm", "63cm"],
+                answer: "63cm",
+                hint: "Để tính độ dài đường gấp khúc, con chỉ cần cộng độ dài của tất cả các đoạn thẳng lại với nhau.",
+                topic: "hình học"
+            }
+        ];
+
+        let shuffledQuestions = [];
+        let userAnswers = {};
+
+        const quizContainer = document.getElementById('quiz');
+        const resultsContainer = document.getElementById('results');
+        const summaryContainer = document.getElementById('review-summary');
+        const submitBtn = document.getElementById('submit-btn');
+        const reviewBtn = document.getElementById('review-btn');
+        const retryBtn = document.getElementById('retry-btn');
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function loadQuiz() {
+            userAnswers = {};
+            shuffledQuestions = [...quizData];
+            shuffleArray(shuffledQuestions);
+            quizContainer.innerHTML = '';
+            resultsContainer.innerHTML = '';
+            summaryContainer.style.display = 'none';
+
+            shuffledQuestions.forEach((q, index) => {
+                const questionEl = document.createElement('div');
+                questionEl.classList.add('question');
+                
+                const optionsHTML = q.options.map(option => `
+                    <div>
+                        <input type="radio" id="q${index}_${option}" name="question${index}" value="${option}">
+                        <label for="q${index}_${option}">${option}</label>
+                    </div>
+                `).join('');
+
+                questionEl.innerHTML = `
+                    <p>${index + 1}. ${q.question}</p>
+                    <div class="options">${optionsHTML}</div>
+                    <div class="hint-container">
+                        <button class="hint-btn" onclick="toggleHint(${index})">Gợi ý</button>
+                        <div class="hint-content" id="hint${index}">${q.hint}</div>
+                    </div>
+                `;
+                quizContainer.appendChild(questionEl);
+            });
+            
+            submitBtn.style.display = 'inline-block';
+            reviewBtn.style.display = 'none';
+            retryBtn.style.display = 'none';
+        }
+
+        function toggleHint(index) {
+            const hintContent = document.getElementById(`hint${index}`);
+            if (hintContent.style.display === 'block') {
+                hintContent.style.display = 'none';
+            } else {
+                hintContent.style.display = 'block';
+            }
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            const wrongTopics = new Set();
+
+            shuffledQuestions.forEach((q, index) => {
+                const selectedOption = document.querySelector(`input[name="question${index}"]:checked`);
+                if (selectedOption) {
+                    userAnswers[index] = selectedOption.value;
+                    if (selectedOption.value === q.answer) {
+                        score++;
+                    } else {
+                        wrongTopics.add(q.topic);
+                    }
+                } else {
+                    userAnswers[index] = null;
+                    wrongTopics.add(q.topic);
+                }
+            });
+
+            resultsContainer.innerHTML = `Bạn đã trả lời đúng ${score}/${shuffledQuestions.length} câu!`;
+            displaySummary(wrongTopics);
+            
+            submitBtn.style.display = 'none';
+            reviewBtn.style.display = 'inline-block';
+            retryBtn.style.display = 'inline-block';
+        }
+
+        function displaySummary(topics) {
+            if (topics.size === 0) {
+                summaryContainer.style.display = 'none';
+                return;
+            }
+
+            const summaryMessages = {
+                "dãy số": "Con cần xem lại cách tìm quy luật của dãy số.",
+                "phép tính": "Con cần ôn lại bảng cửu chương và các quy tắc tính toán (nhân chia trước, cộng trừ sau).",
+                "toán đố": "Con hãy đọc kỹ đề bài hơn để xác định đúng phép tính cần làm nhé.",
+                "lịch": "Con nên ôn lại cách xem lịch và tính toán ngày, tháng.",
+                "đơn vị đo": "Con hãy học lại cách quy đổi các đơn vị đo lường (thời gian, độ dài...).",
+                "cấu tạo số": "Con cần ôn lại kiến thức về cấu tạo số (hàng trăm, chục, đơn vị).",
+                "hình học": "Con hãy xem lại các công thức tính chu vi và độ dài đường gấp khúc."
+            };
+
+            let summaryHTML = '<ul>';
+            topics.forEach(topic => {
+                if (summaryMessages[topic]) {
+                    summaryHTML += `<li>${summaryMessages[topic]}</li>`;
+                }
+            });
+            summaryHTML += '</ul>';
+
+            document.getElementById('summary-content').innerHTML = summaryHTML;
+            summaryContainer.style.display = 'block';
+        }
+        
+        function reviewQuiz() {
+            const questions = document.querySelectorAll('.question');
+            questions.forEach((questionEl, index) => {
+                const currentQuestion = shuffledQuestions[index];
+                const options = questionEl.querySelectorAll('input[type="radio"]');
+                
+                options.forEach(option => {
+                    const label = option.nextElementSibling;
+                    option.disabled = true; // Vô hiệu hoá lựa chọn
+
+                    if (option.value === currentQuestion.answer) {
+                        label.classList.add('correct-answer'); // Đánh dấu đáp án đúng
+                    }
+                    
+                    if (userAnswers[index] !== currentQuestion.answer && option.value === userAnswers[index]) {
+                        label.classList.add('incorrect-answer'); // Đánh dấu đáp án sai đã chọn
+                    }
+                });
+            });
+            reviewBtn.style.display = 'none'; // Ẩn nút xem lại sau khi đã bấm
+        }
+
+        function retryQuiz() {
+            loadQuiz();
+        }
+
+        // Tải bài trắc nghiệm khi trang được mở
+        window.onload = loadQuiz;
+    </script>
+</body>
+</html>
